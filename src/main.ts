@@ -23,7 +23,6 @@ const api = new Api(API_URL);
 const larekApi = new LarekApi(api);
 
 const events = new EventEmitter();
-events.onAll(({ eventName }) => console.log('Событие:', eventName))
 
 const catalogModule = new Catalog(events);
 const cartModule = new Cart(events);
@@ -75,10 +74,10 @@ events.on('catalog:changed current', () => {
                 category: item.category,
                 image: `${CDN_URL}${item.image}`,
                 text: item.description,
-                disabled: item.price ? false : true,
                 title: item.title,
                 price: item.price,
                 isInCart: cartModule.isAvailable(item.id),
+                disabled: item.price ? false : true,
             }),
         });
     }
@@ -90,7 +89,7 @@ events.on('card:added/removed', (item: IProduct) => {
     } else {
         events.emit('card:added in cart', item);
     }
-    catalogModule.setCurrentProduct(item);
+    modal.close();
 })
 
 events.on('card:added in cart', (item: IProduct) => {
