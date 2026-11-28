@@ -18,7 +18,7 @@ export class Catalog {
 
     setCurrentProduct(product: IProduct): void {
         this.currentProduct = product;
-        this.events.emit('catalog:changed');
+        this.events.emit('catalog:changed current');
     }
 
     getCurrentProduct(): IProduct | undefined {
