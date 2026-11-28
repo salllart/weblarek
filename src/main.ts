@@ -1,76 +1,189 @@
 import './scss/styles.scss';
 import { Api } from './components/base/Api';
-import { API_URL } from './utils/constants';
-import { apiProducts } from './utils/data';
+import { EventEmitter } from './components/base/Events';
+import { API_URL, CDN_URL } from './utils/constants';
+import { ensureElement, cloneTemplate } from './utils/utils';
 import { Catalog } from './components/models/catalog';
 import { Cart } from './components/models/cart';
 import { Order } from './components/models/order';
 import { LarekApi } from './components/communication layer/larekapi';
-
-import { IProduct } from './types';
-
-
-const catalogModule = new Catalog();
-const cartModule = new Cart();
-const orderModule = new Order();
-
-function testComponents(items: IProduct[]): void {
-    catalogModule.setProducts(items);
-    console.log('Массив товаров из каталога: ', catalogModule.getProducts());
-
-    const item = catalogModule.getProducts()[0];
-    catalogModule.setCurrentProduct(item);
-    console.log('Выбранный товар для отображения в каталоге', catalogModule.getCurrentProduct());
-
-    console.log(
-        'Товар по id b06cde61-912f-4663-9751-09956c0eed67 в каталоге',
-        catalogModule.getProduct('b06cde61-912f-4663-9751-09956c0eed67')
-    );
-
-    cartModule.addProduct(item);
-    console.log('Массив товаров в корзине: ', cartModule.getProducts());
-
-    console.log(
-        'Доступен ли товар по id 854cef69-976d-4c2a-a18c-2aa45046c390 в корзине',
-        cartModule.isAvailable('854cef69-976d-4c2a-a18c-2aa45046c390')
-    );
-
-    console.log(
-        `Сумма стоимости товаров в корзине - ${cartModule.getTotal()}.
-        Общее количество товаров в корзине - ${cartModule.numberOfProducts()}`
-    );
-
-    cartModule.removeProduct(item);
-    console.log(
-        'Массив корзины после удаления товара по id 854cef69-976d-4c2a-a18c-2aa45046c390',
-        cartModule.getProducts()
-    )
-
-    cartModule.addProduct(item);
-    console.log('Снова добавили товар в корзину', cartModule.getProducts())
-    cartModule.clean();
-    console.log('Пустая корзина после метода clean()', cartModule.getProducts());
-
-    orderModule.setField('email', 'test@test.com');
-    orderModule.setField('payment', 'card');
-    console.log('Поля формы, где заполенна только почта и вид оплаты', orderModule.getFields());
-
-    console.log('Объект валидации формы ', orderModule.validate());
-
-    orderModule.clean();
-    console.log('Поля формы после метода clean()', orderModule.getFields());
-}
-
-testComponents(apiProducts.items);
-
-console.log('------------------');
+import { Modal } from './components/views/modal';
+import { Header } from './components/views/header';
+import { Basket } from './components/views/basket';
+import { CardCatalog } from './components/views/cards/cardCatalog';
+import { CardPreview } from './components/views/cards/cardPreview';
+import { CardBasket } from './components/views/cards/cardBasket';
+import { FormOrder } from './components/views/forms/formOrder';
+import { FormContacts } from './components/views/forms/formContacts';
+import { IProduct, TCategory, ISuccessOrder } from './types';
+import { Gallery } from './components/views/gallery';
+import { SuccessMessage } from './components/views/successMessage'
 
 const api = new Api(API_URL);
 const larekApi = new LarekApi(api);
 
+const events = new EventEmitter();
+events.onAll(({ eventName }) => console.log('Событие:', eventName))
+
+const catalogModule = new Catalog(events);
+const cartModule = new Cart(events);
+const orderModule = new Order(events);
+
+const gallery = new Gallery(ensureElement<HTMLElement>('.gallery'));
+const modal = new Modal(ensureElement<HTMLElement>('#modal-container'));
+const header = new Header(events, ensureElement<HTMLElement>('.header'));
+const basket = new Basket(events, cloneTemplate('#basket'));
+const formOrder = new FormOrder(events, cloneTemplate('#order'));
+const formContacts = new FormContacts(events, cloneTemplate('#contacts'));
+const successMessage = new SuccessMessage(events, cloneTemplate('#success'));
+
 larekApi.getData()
-    .then(res => {
-        catalogModule.setProducts(res.items);
-        console.log(catalogModule.getProducts());
+.then(res => {
+    catalogModule.setProducts(res.items);
+    console.log(catalogModule.getProducts());
+})
+.catch(err => console.log(err));
+
+events.on('catalog:changed', () => {
+    const cards = catalogModule.getProducts().map((item) => {
+        return new CardCatalog(
+            cloneTemplate('#card-catalog'),
+            { onClick: () => events.emit('card:selected', item)},
+        ).render({
+            category: item.category as TCategory,
+            image: `${CDN_URL}${item.image}`,
+            title: item.title,
+            price: item.price,    
+        });
+    });
+
+    gallery.render({ items: cards })
+});
+
+events.on('card:selected', (item: IProduct) => {
+    catalogModule.setCurrentProduct(item);
+});
+
+events.on('catalog:changed current', () => {
+    const item = catalogModule.getCurrentProduct();
+    if (item) {
+        modal.render({
+            content: new CardPreview(
+                cloneTemplate('#card-preview'),
+                { onBuy: () => events.emit('card:added/removed', item) }
+            ).render({
+                category: item.category,
+                image: `${CDN_URL}${item.image}`,
+                text: item.description,
+                disabled: item.price ? false : true,
+                title: item.title,
+                price: item.price,
+                isInCart: cartModule.isAvailable(item.id),
+            }),
+        });
+    }
+});
+
+events.on('card:added/removed', (item: IProduct) => {
+    if (cartModule.isAvailable(item.id)) {
+        events.emit('card:removed from cart', item);
+    } else {
+        events.emit('card:added in cart', item);
+    }
+    catalogModule.setCurrentProduct(item);
+})
+
+events.on('card:added in cart', (item: IProduct) => {
+    cartModule.addProduct(item);
+});
+
+events.on('card:removed from cart', (item: IProduct) => {
+    cartModule.removeProduct(item);
+})
+
+events.on('basket:open', () => {
+    modal.render({
+        content: basket.render({
+            disabled: cartModule.numberOfProducts() ? false: true
+        })
+    });
+});
+
+events.on('cart:changed', () => {
+    const cards = cartModule.getProducts().map((item, index) => {
+        return new CardBasket(
+            cloneTemplate('#card-basket'),
+            { onRemove: () => events.emit('card:removed from cart', item)}
+        ).render({
+            index: index + 1,
+            title: item.title,
+            price: item.price,
+        });
+    });
+    basket.render({
+        disabled: cartModule.numberOfProducts() ? false : true,
+        list: cards,
+        price: cartModule.getTotal()
+    });
+    header.render({
+        counter: cartModule.numberOfProducts()
+    });
+});
+
+events.on('basket:submitted', () => {
+    orderModule.clean();
+    modal.render({
+        content: formOrder.render()
+    });
+});
+
+events.on('form:changed', (data: {field: 'payment' | 'address', value: string}) => {
+    orderModule.setField(data.field, data.value);
+});
+
+events.on('order:changed', () => {
+    const errors = orderModule.validate();
+    const touchedOrder = orderModule.getFields().payment !== '' || orderModule.getFields().address !== '';
+    formOrder.render({
+        payment: orderModule.getFields().payment,
+        address: orderModule.getFields().address,
+        valid: errors.address === undefined && errors.payment === undefined,
+        errors: touchedOrder ? [errors.address, errors.payment].join(' ') : '',
+    });
+    const touchedContacts = orderModule.getFields().phone !== '' || orderModule.getFields().email !== ''
+    formContacts.render({
+        phone: orderModule.getFields().phone,
+        email: orderModule.getFields().email,
+        valid: errors.phone === undefined && errors.email === undefined,
+        errors: touchedContacts ? [errors.phone, errors.email].join(' ') : '',
     })
-    .catch(err => console.log(err))
+});
+
+events.on('form-order:submitted', () => {
+    modal.render({
+        content: formContacts.render()
+    })
+});
+
+events.on('form-contacts:submitted', async () => {
+    try {
+        const order = {
+            ...orderModule.getFields(),
+            total: cartModule.getTotal(),
+            items: cartModule.getProducts().map((product) => product.id)
+        }
+
+        const response = await larekApi.makeOrder(order) as ISuccessOrder;
+        modal.render({
+            content: successMessage.render({ description: `Списано ${response.total} синапсов`})
+        })
+        cartModule.clean();
+        orderModule.clean();
+    } catch (e) {
+        console.log(e);
+    }
+});
+
+events.on('message:closed', () => {
+    modal.close();
+})
