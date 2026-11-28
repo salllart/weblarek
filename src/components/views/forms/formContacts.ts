@@ -24,7 +24,7 @@ export class FormContacts extends Form<IFormContactsExtra> {
 
         this.emailInput.addEventListener('input', () => {
             this.events.emit(
-                'form-contacts:changed',
+                'form:changed',
                 {
                     field: 'email',
                     value: this.emailInput.value,
@@ -34,7 +34,7 @@ export class FormContacts extends Form<IFormContactsExtra> {
 
         this.phoneInput.addEventListener('input', () => {
             this.events.emit(
-                'form-contacts:changed',
+                'form:changed',
                 {
                     field: 'phone',
                     value: this.phoneInput.value,

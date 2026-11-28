@@ -25,12 +25,12 @@ export class FormOrder extends Form<IFormOrderExtra> {
 
         this.paymentButtons.forEach((button) => {
             button.addEventListener('click', () => {
-                this.events.emit('form-order:changed', { field: 'payment', value: button.name });
+                this.events.emit('form:changed', { field: 'payment', value: button.name });
             })
         });
 
         this.addressInput.addEventListener('input', () => {
-            this.events.emit('form-order:changed', { field: 'address', value: this.addressInput.value });
+            this.events.emit('form:changed', { field: 'address', value: this.addressInput.value });
         });
     }
 

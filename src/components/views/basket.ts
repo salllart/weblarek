@@ -5,6 +5,7 @@ import { IEvents } from "../base/Events";
 interface IBasket {
     list: HTMLElement[];
     price: number;
+    disabled: boolean;
 }
 
 export class Basket extends Component<IBasket> {
@@ -27,6 +28,10 @@ export class Basket extends Component<IBasket> {
     }
 
     protected set price(value: number) {
-        this.priceElement.textContent = value.toString();
+        this.priceElement.textContent = `${value.toString()} синапсов`;
+    }
+
+    protected set disabled(value: boolean) {
+        this.buttonElement.disabled = value;
     }
 }

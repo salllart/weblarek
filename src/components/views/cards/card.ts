@@ -22,6 +22,6 @@ export class Card<T> extends Component<T & ICard> {
     }
 
     protected set price(value: number) {
-        this.priceElement.textContent = value ? value.toString() : 'Бесценно';
+        this.priceElement.textContent = value ? `${value.toString()} синапсов` : 'Бесценно';
     }
 }

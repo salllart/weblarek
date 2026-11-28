@@ -7,7 +7,8 @@ interface ICardPreviewExtra {
     category: string;
     image: string;
     text: string;
-    disabled: true;
+    disabled: boolean;
+    isInCart: boolean;
 }
 
 interface ICardPreviewActions {
@@ -35,6 +36,7 @@ export class CardPreview extends Card<ICardPreviewExtra> {
 
     protected set category(value: TCategory) {
         this.categoryElement.textContent = value;
+        this.categoryElement.classList.remove('card__category_other');
         this.categoryElement.classList.add(categoryMap[value]);
     }
 
@@ -48,5 +50,13 @@ export class CardPreview extends Card<ICardPreviewExtra> {
 
     protected set disabled(value: boolean) {
         this.buttonElement.disabled = value;
+    }
+
+    protected set isInCart(value: boolean) {
+        if (value) {
+            this.buttonElement.textContent = 'Удалить из корзины';
+        } else {
+            this.buttonElement.textContent = 'Купить';
+        }
     }
 }
