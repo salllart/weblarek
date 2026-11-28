@@ -50,6 +50,9 @@ export class CardPreview extends Card<ICardPreviewExtra> {
 
     protected set disabled(value: boolean) {
         this.buttonElement.disabled = value;
+        if (value) {
+            this.buttonElement.textContent = 'Недоступно';
+        }
     }
 
     protected set isInCart(value: boolean) {
