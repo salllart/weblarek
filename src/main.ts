@@ -30,6 +30,10 @@ const orderModule = new Order(events);
 
 const gallery = new Gallery(ensureElement<HTMLElement>('.gallery'));
 const modal = new Modal(ensureElement<HTMLElement>('#modal-container'));
+const cardPreview = new CardPreview(
+    cloneTemplate('#card-preview'),
+    { onBuy: () => events.emit('card:added/removed') }
+);
 const header = new Header(events, ensureElement<HTMLElement>('.header'));
 const basket = new Basket(events, cloneTemplate('#basket'));
 const formOrder = new FormOrder(events, cloneTemplate('#order'));
@@ -67,38 +71,39 @@ events.on('catalog:changed current', () => {
     const item = catalogModule.getCurrentProduct();
     if (item) {
         modal.render({
-            content: new CardPreview(
-                cloneTemplate('#card-preview'),
-                { onBuy: () => events.emit('card:added/removed', item) }
-            ).render({
+            content: cardPreview.render({
                 category: item.category,
                 image: `${CDN_URL}${item.image}`,
                 text: item.description,
                 title: item.title,
                 price: item.price,
-                isInCart: cartModule.isAvailable(item.id),
                 disabled: item.price ? false : true,
+                buttonText: item.price
+                    ? cartModule.isAvailable(item.id)
+                        ? 'Удалить из корзины'
+                        : 'Купить'
+                    : 'Недоступно',
             }),
         });
     }
 });
 
-events.on('card:added/removed', (item: IProduct) => {
-    if (cartModule.isAvailable(item.id)) {
-        events.emit('card:removed from cart', item);
-    } else {
-        events.emit('card:added in cart', item);
+events.on('card:added/removed', () => {
+    const item = catalogModule.getCurrentProduct();
+    if (item) {
+        if (cartModule.isAvailable(item.id)) {
+            cartModule.removeProduct(item);
+        } else {
+            cartModule.addProduct(item);
+        }
+        modal.close();
     }
-    modal.close();
-})
 
-events.on('card:added in cart', (item: IProduct) => {
-    cartModule.addProduct(item);
 });
 
-events.on('card:removed from cart', (item: IProduct) => {
+events.on('card-basket:removed', (item: IProduct) => {
     cartModule.removeProduct(item);
-})
+});
 
 events.on('basket:open', () => {
     modal.render({
@@ -112,7 +117,7 @@ events.on('cart:changed', () => {
     const cards = cartModule.getProducts().map((item, index) => {
         return new CardBasket(
             cloneTemplate('#card-basket'),
-            { onRemove: () => events.emit('card:removed from cart', item)}
+            { onRemove: () => events.emit('card-basket:removed', item)}
         ).render({
             index: index + 1,
             title: item.title,
