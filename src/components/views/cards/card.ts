@@ -6,7 +6,7 @@ interface ICard {
     price: number | null;
 }
 
-export class Card<T> extends Component<T & ICard> {
+export abstract class Card<T> extends Component<T & ICard> {
     protected titleElement: HTMLElement;
     protected priceElement: HTMLElement;
     

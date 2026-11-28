@@ -6,7 +6,7 @@ interface IForm {
     errors: string;
 }
 
-export class Form<T> extends Component<T & IForm> {
+export abstract class Form<T> extends Component<T & IForm> {
     protected errorsElement: HTMLElement;
     protected submitButton: HTMLButtonElement;
 
