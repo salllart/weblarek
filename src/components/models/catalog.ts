@@ -1,11 +1,15 @@
 import type { IProduct } from '../../types';
+import { IEvents } from '../base/Events';
 
 export class Catalog {
+    constructor(protected events: IEvents) {}
+
     protected products: IProduct[] = [];
     protected currentProduct: IProduct | undefined = undefined;
 
     setProducts(products: IProduct[]): void {
         this.products = products;
+        this.events.emit('catalog:changed');
     }
 
     getProducts(): IProduct[] {
@@ -14,6 +18,7 @@ export class Catalog {
 
     setCurrentProduct(product: IProduct): void {
         this.currentProduct = product;
+        this.events.emit('catalog:changed');
     }
 
     getCurrentProduct(): IProduct | undefined {

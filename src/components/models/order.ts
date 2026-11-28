@@ -1,6 +1,9 @@
 import type { IBuyer, TValidation } from '../../types';
+import { IEvents } from '../base/Events';
 
 export class Order {
+    constructor(protected evnets: IEvents) {}
+
     protected customerInfo: IBuyer = {
         payment: '',
         email: '',
@@ -10,6 +13,7 @@ export class Order {
 
     setField<T extends keyof IBuyer>(field: T, value: IBuyer[T]): void {
         this.customerInfo[field] = value;
+        this.evnets.emit('order:changed');
     }
 
     getFields(): IBuyer {
@@ -23,6 +27,7 @@ export class Order {
             phone: '',
             address: '',
         };
+        this.evnets.emit('order:changed');
     }
 
     validate(): TValidation {
