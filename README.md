@@ -104,7 +104,7 @@ Presenter - презентер содержит основную логику п
 
 #### Товар
 
-```
+```ts
 interface IProduct {
     id: string;
     description: string;
@@ -127,7 +127,7 @@ price - цена продукта, продукт может не иметь ц�
 
 #### Покупатель
 
-```
+```ts
 interface IBuyer {
     payment: TPayment;
     email: string;
@@ -181,7 +181,7 @@ address - адресс для доставки;
 
 #### Класс Order
 Модель отвечает за хранение и валидирования данных при оформлении заказа покупателем. Типы данных для работы класса:
-```
+```ts
 type TValidation = {
     email?: string | undefined;
     payment?: string | undefined;
@@ -211,7 +211,7 @@ type TValidation = {
 Является связующим классом между моделями данных и запросами с сервера.
 
 Типы данных для работы класса:
-```
+```ts
 interface IDataProducts {
     total: number;
     items: IProduct[];
@@ -327,7 +327,7 @@ interface IWrongOrder {
 
 Конструктор:  
 `constructor(container: HTMLElement, actions?: ICardActions)` - конструктор принимает HTML элемент карточки товара и объект с колбэком `onClick`, который срабатывает при нажатии на карточку. Интерфейс ICardActions:
-```
+```ts
 interface ICardActions {
     onClick: () => void;
 }
@@ -348,7 +348,7 @@ interface ICardActions {
 
 Конструктор:  
 `constructor(container: HTMLElement, actions?: ICardPreviewActions)` - конструктор принимает HTML элемент карточки товара и объект с колбэком `onBuy`, который срабатывает при нажатии на кнопку покупки/удаления товара. Интерфейс ICardPreviewActions:
-```
+```ts
 interface ICardPreviewActions {
     onBuy: () => void;
 }
@@ -374,7 +374,7 @@ interface ICardPreviewActions {
 
 Конструктор:  
 `constructor(container: HTMLElement, actions?: ICardBasketActions)` - конструктор принимает HTML элемент карточки товара и объект с колбэком `onRemove`, который срабатывает при нажатии на кнопку удаления товара из корзины. Интерфейс ICardBasketActions:
-```
+```ts
 interface ICardBasketActions {
     onRemove: () => void;
 }
@@ -486,3 +486,75 @@ interface ICardBasketActions {
 ### Презентер.
 
 Презентер является связующим слоем между слоем представления (View) и слоем данных (Model). С помощью брокера событий презентер может видеть всю картину целеком и может давать команды View и Model. Презентер будет реализован скриптом в главном файле веб-приложения `main.ts`.
+
+#### Иницализация.
+
+В файле инциализируются все модели и компоненеты представления и также брокер событий. Также запрашивается список товаров с сервера для добавления списка в модель каталога.
+
+#### Обработка действий пользователя.
+
+Действия пользователя генерируют события, и презентер, обрабатывая их, вносит необходимые изменения в модель данных.
+
+Пример обработчика клика по карточки в каталоге для подробнного отображения:
+```ts
+events.on('card:selected', (item: IProduct) => {
+    catalogModule.setCurrentProduct(item); // catalogModule - экземпляр модели данных Catalog.
+});
+```
+
+#### Обработка событий моделей.
+
+Модель сообщает об своих изменениях, и презентер также их обрабатывает, и вносит измнения в отрисовке страницы.
+
+Пример обработчика изменения поля `currentProduct` в экземпляре класса `Catalog`:
+```ts
+events.on('catalog:changed current', () => {
+    // catalogModule - экземпляр модели данных Catalog.
+    const item = catalogModule.getCurrentProduct();
+    if (item) {
+        modal.render({
+            // CardPreview - компнент слоя представления
+            content: new CardPreview( 
+                cloneTemplate('#card-preview'),
+                { onBuy: () => events.emit('card:added/removed', item) }
+            ).render({ // Презентер передаёт данные из модели
+                category: item.category,
+                image: `${CDN_URL}${item.image}`,
+                text: item.description,
+                title: item.title,
+                price: item.price,
+                isInCart: cartModule.isAvailable(item.id),
+                disabled: item.price ? false : true,
+            }),
+        });
+    }
+});
+```
+
+#### Отправка на сервер.
+
+Формируется заказ для отправки на сервер из данных пользователя и ID товаров в корзине, после успешного заполнения формы. Данные пользователя и корзина очищаются и ввыводится сообщение об успешном формировании заказа с суммой стоимости.
+
+Пример обработчика оканчание заполения формы для формирования заказа:
+```ts
+events.on('form-contacts:submitted', async () => {
+    try {
+        const order = {
+            ...orderModule.getFields(),
+            total: cartModule.getTotal(),
+            items: cartModule.getProducts().map((product) => product.id)
+        }
+
+        const response = await larekApi.makeOrder(order) as ISuccessOrder;
+        // Ввывод сообщения об успешном формировании заказа
+        modal.render({
+            content: successMessage.render({ description: `Списано ${response.total} синапсов`})
+        })
+        // Очистка моделей данных
+        cartModule.clean();
+        orderModule.clean();
+    } catch (e) {
+        console.log(e);
+    }
+});
+```
