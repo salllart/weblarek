@@ -1,14 +1,14 @@
 import { Card } from './card';
 import { ensureElement } from '../../../utils/utils';
 import { categoryMap } from '../../../utils/constants';
-import { TCategory } from '../../../types';
+import { TCategory, TCardButtonText } from '../../../types';
 
 interface ICardPreviewExtra {
     category: string;
     image: string;
     text: string;
     disabled: boolean;
-    isInCart: boolean;
+    buttonText: TCardButtonText;
 }
 
 interface ICardPreviewActions {
@@ -50,16 +50,9 @@ export class CardPreview extends Card<ICardPreviewExtra> {
 
     protected set disabled(value: boolean) {
         this.buttonElement.disabled = value;
-        if (value) {
-            this.buttonElement.textContent = 'Недоступно';
-        }
     }
 
-    protected set isInCart(value: boolean) {
-        if (value) {
-            this.buttonElement.textContent = 'Удалить из корзины';
-        } else {
-            this.buttonElement.textContent = 'Купить';
-        }
+    protected set buttonText(value: TCardButtonText) {
+        this.buttonElement.textContent = value;
     }
 }

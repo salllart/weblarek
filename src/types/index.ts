@@ -26,6 +26,8 @@ export interface IBuyer {
 
 export type TValidation = Partial<Record<keyof IBuyer, string>>
 
+export type TCardButtonText = 'Недоступно' | 'Купить' | 'Удалить из корзины';
+
 export interface IDataProducts {
     total: number;
     items: IProduct[];
