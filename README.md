@@ -366,7 +366,7 @@ interface ICardPreviewActions {
 `image(value: string)` - устанавливает src `imageElement`.  
 `text(value: string)` - устанавливает textContent в `textElement`.  
 `disabled(value: boolean)` - устанавливает атрибут disabled в `buttonElement`.  
-`isInCart` - если товара находится в корзине, то текст кнопки будет заменён "Удалить из корзины", в инном случае текст кнопки "Купить".
+`buttonText(value: TCardButtonText)` - устанавливает textContent в `buttonElement`. 
 
 #### Класс CardBasket.
 
@@ -468,8 +468,7 @@ interface ICardBasketActions {
 События карточек:
 `card:selected` - пользователь нажимает на карточку для полного отображения.
 `card:added/removed` - нажатие кнопки покупки/удаления товара из корзины в подробном окне карточки.
-`card:added in cart` - нажатие кнопки покупки товара.
-`card:removed from cart` - нажатие кнопки удаления товара из корзины.
+`card-basket:removed` - нажатие кнопки удаления товара из корзины.
 
 События формы:  
 `form:changed` - происходит когда пользователь выберает опцию или вводит в поле формы.  
@@ -514,17 +513,18 @@ events.on('catalog:changed current', () => {
     if (item) {
         modal.render({
             // CardPreview - компнент слоя представления
-            content: new CardPreview( 
-                cloneTemplate('#card-preview'),
-                { onBuy: () => events.emit('card:added/removed', item) }
-            ).render({ // Презентер передаёт данные из модели в компнент представления
+            content: cardPreview.render({ // Презентер передаёт данные из модели в компнент представления
                 category: item.category,
                 image: `${CDN_URL}${item.image}`,
                 text: item.description,
                 title: item.title,
                 price: item.price,
-                isInCart: cartModule.isAvailable(item.id),
                 disabled: item.price ? false : true,
+                buttonText: item.price
+                    ? cartModule.isAvailable(item.id)
+                        ? 'Удалить из корзины'
+                        : 'Купить'
+                    : 'Недоступно',
             }),
         });
     }
