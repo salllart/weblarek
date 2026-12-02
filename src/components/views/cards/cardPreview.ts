@@ -36,8 +36,8 @@ export class CardPreview extends Card<ICardPreviewExtra> {
 
     protected set category(value: TCategory) {
         this.categoryElement.textContent = value;
-        this.categoryElement.classList.remove('card__category_other');
-        this.categoryElement.classList.add(categoryMap[value]);
+        this.categoryElement.className = '';
+        this.categoryElement.classList.add('card__category', `${categoryMap[value]}`);
     }
 
     protected set image(src: string) {
