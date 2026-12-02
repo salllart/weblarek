@@ -21,12 +21,10 @@ export class Order {
     }
 
     clean(): void {
-        this.customerInfo = {
-            payment: '',
-            email: '',
-            phone: '',
-            address: '',
-        };
+        const fields = Object.keys(this.customerInfo) as (keyof IBuyer)[];
+        fields.forEach((field) => {
+            this.customerInfo[field] = '';
+        })
         this.evnets.emit('order:changed');
     }
 
