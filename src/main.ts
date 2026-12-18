@@ -1,7 +1,7 @@
 import './scss/styles.scss';
 import { apiProducts } from './utils/data';
 import { EventEmitter } from './components/base/Events';
-import { fakeImage } from './utils/constants';
+import fakeImage from './images/Subtract.png';
 import { ensureElement, cloneTemplate } from './utils/utils';
 import { Catalog } from './components/models/catalog';
 import { Cart } from './components/models/cart';
