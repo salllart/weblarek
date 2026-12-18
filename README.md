@@ -558,3 +558,18 @@ events.on('form-contacts:submitted', async () => {
     }
 });
 ```
+
+## Финальный результат
+
+Что бы собрать проект запустите:
+```
+npm run build
+```
+
+Что бы запустить в режиме dev:
+```
+npm run dev
+```
+
+**[Посмотреть демонстрационный результат](https://salllart-weblarek-fake-api.netlify.app/) в интернете.**
+
