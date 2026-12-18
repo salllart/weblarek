@@ -1,13 +1,11 @@
 import './scss/styles.scss';
-import { Api } from './components/base/Api';
 import { apiProducts } from './utils/data';
 import { EventEmitter } from './components/base/Events';
-import { API_URL, CDN_URL, fakeImage } from './utils/constants';
+import { fakeImage } from './utils/constants';
 import { ensureElement, cloneTemplate } from './utils/utils';
 import { Catalog } from './components/models/catalog';
 import { Cart } from './components/models/cart';
 import { Order } from './components/models/order';
-import { LarekApi } from './components/communication layer/larekapi';
 import { Modal } from './components/views/modal';
 import { Header } from './components/views/header';
 import { Basket } from './components/views/basket';
@@ -16,12 +14,12 @@ import { CardPreview } from './components/views/cards/cardPreview';
 import { CardBasket } from './components/views/cards/cardBasket';
 import { FormOrder } from './components/views/forms/formOrder';
 import { FormContacts } from './components/views/forms/formContacts';
-import { IProduct, TCategory, ISuccessOrder } from './types';
+import { IProduct, TCategory } from './types';
 import { Gallery } from './components/views/gallery';
 import { SuccessMessage } from './components/views/successMessage'
 
-const api = new Api(API_URL);
-const larekApi = new LarekApi(api);
+// const api = new Api(API_URL);
+// const larekApi = new LarekApi(api);
 
 const events = new EventEmitter();
 
@@ -176,11 +174,11 @@ events.on('form-order:submitted', () => {
 
 events.on('form-contacts:submitted', async () => {
     try {
-        const order = {
-            ...orderModule.getFields(),
-            total: cartModule.getTotal(),
-            items: cartModule.getProducts().map((product) => product.id)
-        }
+        // const order = {
+        //     ...orderModule.getFields(),
+        //     total: cartModule.getTotal(),
+        //     items: cartModule.getProducts().map((product) => product.id)
+        // }
 
         // const response = await larekApi.makeOrder(order) as ISuccessOrder;
         modal.render({
