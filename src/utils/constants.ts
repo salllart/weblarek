@@ -16,6 +16,8 @@ export const categoryMap = {
   'другое': 'card__category_other',
 };
 
+export const fakeImage = '/src/images/Subtract.png';
+
 export const settings = {
 
 };

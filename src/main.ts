@@ -1,7 +1,8 @@
 import './scss/styles.scss';
 import { Api } from './components/base/Api';
+import { apiProducts } from './utils/data';
 import { EventEmitter } from './components/base/Events';
-import { API_URL, CDN_URL } from './utils/constants';
+import { API_URL, CDN_URL, fakeImage } from './utils/constants';
 import { ensureElement, cloneTemplate } from './utils/utils';
 import { Catalog } from './components/models/catalog';
 import { Cart } from './components/models/cart';
@@ -40,12 +41,12 @@ const formOrder = new FormOrder(events, cloneTemplate('#order'));
 const formContacts = new FormContacts(events, cloneTemplate('#contacts'));
 const successMessage = new SuccessMessage(events, cloneTemplate('#success'));
 
-larekApi.getData()
-.then(res => {
-    catalogModule.setProducts(res.items);
-    console.log(catalogModule.getProducts());
-})
-.catch(err => console.log(err));
+// larekApi.getData()
+// .then(res => {
+//     catalogModule.setProducts(res.items);
+//     console.log(catalogModule.getProducts());
+// })
+// .catch(err => console.log(err));
 
 events.on('catalog:changed', () => {
     const cards = catalogModule.getProducts().map((item) => {
@@ -54,7 +55,8 @@ events.on('catalog:changed', () => {
             { onClick: () => events.emit('card:selected', item)},
         ).render({
             category: item.category as TCategory,
-            image: `${CDN_URL}${item.image}`,
+            // image: `${CDN_URL}${item.image}`,
+            image: fakeImage,
             title: item.title,
             price: item.price,    
         });
@@ -62,6 +64,8 @@ events.on('catalog:changed', () => {
 
     gallery.render({ items: cards })
 });
+
+catalogModule.setProducts(apiProducts.items);
 
 events.on('card:selected', (item: IProduct) => {
     catalogModule.setCurrentProduct(item);
@@ -73,7 +77,8 @@ events.on('catalog:changed current', () => {
         modal.render({
             content: cardPreview.render({
                 category: item.category,
-                image: `${CDN_URL}${item.image}`,
+                // image: `${CDN_URL}${item.image}`,
+                image: fakeImage,
                 text: item.description,
                 title: item.title,
                 price: item.price,
@@ -177,9 +182,10 @@ events.on('form-contacts:submitted', async () => {
             items: cartModule.getProducts().map((product) => product.id)
         }
 
-        const response = await larekApi.makeOrder(order) as ISuccessOrder;
+        // const response = await larekApi.makeOrder(order) as ISuccessOrder;
         modal.render({
-            content: successMessage.render({ description: `Списано ${response.total} синапсов`})
+            // content: successMessage.render({ description: `Списано ${response.total} синапсов`})
+            content: successMessage.render({ description: `Списано ${cartModule.getTotal()} синапсов`})
         })
         cartModule.clean();
         orderModule.clean();
